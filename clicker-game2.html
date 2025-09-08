@@ -1,0 +1,386 @@
+𝒲𝒽𝒾𝓉ℯ, [08.09.2025 17:23]
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мини Кликер</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: gold;
+            margin-top: 0;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .stat-box {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: gold;
+        }
+        
+        .coin {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle at 30% 30%, #FFD700, #D4AF37, #B8860B);
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s;
+            border: 5px solid #CD7F32;
+        }
+        
+        .coin:active {
+            transform: scale(0.95);
+        }
+        
+        .upgrades {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .upgrade {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upgrade:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .upgrade.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .upgrade.disabled:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: none;
+        }
+        
+        .upgrade-cost {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            height: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: gold;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid gold;
+            transform: translateX(200%);
+            transition: transform 0.5s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+
+𝒲𝒽𝒾𝓉ℯ, [08.09.2025 17:23]
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Мини Кликер</h1>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div>Монет</div>
+                <div class="stat-value" id="coins">0</div>
+            </div>
+            <div class="stat-box">
+                <div>За клик</div>
+                <div class="stat-value" id="coinsPerClick">1</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        
+        <div class="coin" id="coin">🪙</div>
+        
+        <div class="upgrades">
+            <div class="upgrade" id="upgrade1">
+                <div><strong>Удвоить доход</strong></div>
+                <div class="upgrade-cost">Цена: <span id="cost1">50</span></div>
+            </div>
+            
+            <div class="upgrade" id="upgrade2">
+                <div><strong>Сотня за клик</strong></div>
+                <div class="upgrade-cost">Цена: <span id="cost2">5,000</span></div>
+            </div>
+            
+            <div class="upgrade" id="upgrade3">
+                <div><strong>Миллион за клик</strong></div>
+                <div class="upgrade-cost">Цена: <span id="cost3">50,000,000</span></div>
+            </div>
+        </div>
+        
+        <div>
+            <button id="saveBtn">Сохранить</button>
+            <button id="resetBtn">Сбросить</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">Улучшение куплено!</div>
+
+    <script>
+        // Игровые переменные
+        var coins = 0;
+        var coinsPerClick = 1;
+        var maxCoins = 190000000000000000;
+        
+        // Улучшения
+        var upgrades = [
+            { id: 1, cost: 50, multiplier: 2, purchased: false },
+            { id: 2, cost: 5000, effect: 100, purchased: false },
+            { id: 3, cost: 50000000, effect: 1000000, purchased: false }
+        ];
+        
+        // DOM элементы
+        var coinElement = document.getElementById('coin');
+        var coinsElement = document.getElementById('coins');
+        var coinsPerClickElement = document.getElementById('coinsPerClick');
+        var progressElement = document.getElementById('progress');
+        var notificationElement = document.getElementById('notification');
+        var saveBtn = document.getElementById('saveBtn');
+        var resetBtn = document.getElementById('resetBtn');
+        
+        // Форматирование чисел
+        function formatNumber(num) {
+            if (num >= 1e15) return (num / 1e15).toFixed(2) + ' квадр.';
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + ' трлн.';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + ' млрд.';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + ' млн.';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + ' тыс.';
+            return num.toLocaleString();
+        }
+        
+        // Показ уведомления
+        function showNotification(message) {
+            notificationElement.textContent = message;
+            notificationElement.className = 'notification show';
+            setTimeout(function() {
+                notificationElement.className = 'notification';
+            }, 2000);
+        }
+        
+        // Обновление отображения
+        function updateDisplay() {
+            coinsElement.textContent = formatNumber(coins);
+            coinsPerClickElement.textContent = formatNumber(coinsPerClick);
+            
+            // Обновление прогресса
+            var progress = Math.min(100, (coins / maxCoins) * 100);
+            progressElement.style.width = progress + '%';
+            
+            // Обновление стоимости улучшений
+            for (var i = 0; i < upgrades.length; i++) {
+                var upgrade = upgrades[i];
+                var costElement = document.getElementById('cost' + upgrade.id);
+                if (costElement) {
+                    costElement.textContent = formatNumber(upgrade.cost);
+                }
+
+𝒲𝒽𝒾𝓉ℯ, [08.09.2025 17:23]
+var upgradeElement = document.getElementById('upgrade' + upgrade.id);
+                if (upgradeElement) {
+                    if (upgrade.purchased || coins < upgrade.cost) {
+                        upgradeElement.className = 'upgrade disabled';
+                    } else {
+                        upgradeElement.className = 'upgrade';
+                    }
+                }
+            }
+        }
+        
+        // Клик по монете
+        coinElement.addEventListener('click', function() {
+            if (coins >= maxCoins) return;
+            
+            var earned = Math.min(coinsPerClick, maxCoins - coins);
+            coins += earned;
+            updateDisplay();
+        });
+        
+        // Покупка улучшения
+        function buyUpgrade(upgradeId) {
+            var upgrade = null;
+            for (var i = 0; i < upgrades.length; i++) {
+                if (upgrades[i].id === upgradeId) {
+                    upgrade = upgrades[i];
+                    break;
+                }
+            }
+            
+            if (!upgrade  upgrade.purchased  coins < upgrade.cost) return;
+            
+            // Покупка улучшения
+            coins -= upgrade.cost;
+            upgrade.purchased = true;
+            
+            // Применение эффекта
+            if (upgrade.multiplier) {
+                coinsPerClick *= upgrade.multiplier;
+            } else if (upgrade.effect) {
+                coinsPerClick = upgrade.effect;
+            }
+            
+            showNotification('Улучшение куплено!');
+            updateDisplay();
+        }
+        
+        // Назначение обработчиков для улучшений
+        for (var i = 1; i <= 3; i++) {
+            (function(id) {
+                document.getElementById('upgrade' + id).addEventListener('click', function() {
+                    buyUpgrade(id);
+                });
+            })(i);
+        }
+        
+        // Сохранение игры
+        saveBtn.addEventListener('click', function() {
+            var gameState = {
+                coins: coins,
+                coinsPerClick: coinsPerClick,
+                upgrades: upgrades
+            };
+            
+            localStorage.setItem('miniClickerSave', JSON.stringify(gameState));
+            showNotification('Игра сохранена!');
+        });
+        
+        // Сброс прогресса
+        resetBtn.addEventListener('click', function() {
+            if (confirm('Сбросить прогресс?')) {
+                coins = 0;
+                coinsPerClick = 1;
+                
+                for (var i = 0; i < upgrades.length; i++) {
+                    upgrades[i].purchased = false;
+                }
+                
+                localStorage.removeItem('miniClickerSave');
+                updateDisplay();
+                showNotification('Прогресс сброшен!');
+            }
+        });
+        
+        // Загрузка сохранения
+        function loadGame() {
+            var save = localStorage.getItem('miniClickerSave');
+            if (save) {
+                try {
+                    var gameState = JSON.parse(save);
+                    coins = gameState.coins || 0;
+                    coinsPerClick = gameState.coinsPerClick || 1;
+                    
+                    if (gameState.upgrades) {
+                        for (var i = 0; i < gameState.upgrades.length; i++) {
+                            var savedUpgrade = gameState.upgrades[i];
+                            for (var j = 0; j < upgrades.length; j++) {
+                                if (upgrades[j].id === savedUpgrade.id) {
+                                    upgrades[j].purchased = savedUpgrade.purchased || false;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    
+                    updateDisplay();
+                } catch (e) {
+                    console.error('Ошибка загрузки:', e);
+                }
+            }
+        }
+        
+        // Инициализация игры
+        window.onload = function() {
+            loadGame();
+
+𝒲𝒽𝒾𝓉ℯ, [08.09.2025 17:23]
+updateDisplay();
+        };
+    </script>
+</body>
+</html>
